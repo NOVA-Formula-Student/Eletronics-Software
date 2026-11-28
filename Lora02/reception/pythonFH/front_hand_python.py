@@ -1,6 +1,6 @@
 import sys
 import random
-from PySide6.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QGridLayout, QFrame
+from PySide6.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QHBoxLayout, QFrame
 from PySide6.QtCore import Qt, QTimer
 import pyqtgraph as pg
 
@@ -10,9 +10,6 @@ janela = QWidget()
 janela.setStyleSheet("background-color: black;")
 janela.resize(1000, 800)
 layout = QVBoxLayout(janela)
-
-def pintar(label, cor):
-    label.setStyleSheet(f"font-size: 48px; font-weight: bold; color: {cor}; border: none;")
 
 def criar_quadrado(titulo, valor_inicial):
     quadrado = QFrame()
@@ -25,25 +22,19 @@ def criar_quadrado(titulo, valor_inicial):
 
     label_valor = QLabel(valor_inicial)
     label_valor.setAlignment(Qt.AlignCenter)
-    pintar(label_valor, "white")
+    label_valor.setStyleSheet("font-size: 60px; font-weight: bold; color: white; border: none;")
 
     caixa.addWidget(label_titulo)
     caixa.addWidget(label_valor)
     return quadrado, label_valor
 
 quadrado_vel, texto_vel = criar_quadrado("VELOCIDADE", "-- km/h")
-quadrado_temp, texto_temp = criar_quadrado("TEMP. MOTOR", "-- ºC")
-quadrado_apps, texto_apps = criar_quadrado("APPS", "-- %")
-quadrado_trav, texto_trav = criar_quadrado("TRAVÃO", "--")
-quadrado_bspd, texto_bspd = criar_quadrado("BSPD", "--")
+quadrado_temp, texto_temp = criar_quadrado("TEMPERATURA", "-- ºC")
 
-grelha = QGridLayout()
-grelha.addWidget(quadrado_vel, 0, 0)
-grelha.addWidget(quadrado_temp, 0, 1)
-grelha.addWidget(quadrado_apps, 0, 2)
-grelha.addWidget(quadrado_trav, 1, 0)
-grelha.addWidget(quadrado_bspd, 1, 1)
-layout.addLayout(grelha)
+topo = QHBoxLayout()
+topo.addWidget(quadrado_vel)
+topo.addWidget(quadrado_temp)
+layout.addLayout(topo)
 
 grafico = pg.PlotWidget(title="Velocidade")
 grafico.setBackground("k")
@@ -52,45 +43,23 @@ layout.addWidget(grafico)
 
 historico = []
 
-def simular():
-    return {
-        "velocidade": random.uniform(0, 100),
-        "temp_motor": random.uniform(40, 90),
-        "apps": random.uniform(0, 100),
-        "travao": random.choice([True, False]),
-        "bspd": random.choice([True, True, True, False]),
-    }
-
 def atualizar():
-    pacote = simular()
+    velocidade = random.uniform(0, 100)
+    temperatura = random.uniform(40, 90)
 
-    texto_vel.setText(f"{pacote['velocidade']:.1f} km/h")
-    texto_temp.setText(f"{pacote['temp_motor']:.1f} ºC")
-    texto_apps.setText(f"{pacote['apps']:.0f} %")
+    texto_vel.setText(f"{velocidade:.1f} km/h")
+    texto_temp.setText(f"{temperatura:.1f} ºC")
 
-    historico.append(pacote["velocidade"])
+    historico.append(velocidade)
     if len(historico) > 100:
         historico.pop(0)
     curva.setData(historico)
 
-    if pacote["temp_motor"] > 65:
-        pintar(texto_temp, "red")
+    if temperatura > 65:
+        cor = "red"
     else:
-        pintar(texto_temp, "green")
-
-    if pacote["travao"]:
-        texto_trav.setText("LIGADO")
-        pintar(texto_trav, "red")
-    else:
-        texto_trav.setText("DESLIGADO")
-        pintar(texto_trav, "white")
-
-    if pacote["bspd"]:
-        texto_bspd.setText("OK")
-        pintar(texto_bspd, "green")
-    else:
-        texto_bspd.setText("DISPARADO")
-        pintar(texto_bspd, "red")
+        cor = "green"
+    texto_temp.setStyleSheet(f"font-size: 60px; font-weight: bold; color: {cor}; border: none;")
 
 timer = QTimer()
 timer.timeout.connect(atualizar)
@@ -99,4 +68,4 @@ timer.start(500)
 janela.show()
 sys.exit(app.exec())
 
-
+#ver como são os dashboards na f1
